@@ -17,17 +17,17 @@ jobs:
         run: |
           python - <<'PY'
           import zipfile
-          from pathlib import PurePosixPath
           import os
+          from pathlib import PurePosixPath
 
           with zipfile.ZipFile("TailorApp-project.zip") as z:
               for item in z.infolist():
                   name = item.filename.replace("\\", "/")
+                  if name.endswith("/"):
+                      continue
                   path = PurePosixPath(name)
                   if path.is_absolute() or ".." in path.parts:
                       raise ValueError("Invalid path")
-                  if item.is_dir():
-                      continue
                   target = path.as_posix()
                   os.makedirs(os.path.dirname(target) or ".", exist_ok=True)
                   with z.open(item) as src, open(target, "wb") as dst:
